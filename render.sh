@@ -42,8 +42,10 @@ THRESHOLD_WATTS=250
 if (($OLD_POWER < ($NEW_POWER - $THRESHOLD_WATTS))) ||
    (($OLD_POWER > ($NEW_POWER + $THRESHOLD_WATTS))) ||
    (($OLD_LOAD < ($NEW_LOAD - $THRESHOLD_WATTS))) ||
-   (($OLD_LOAD > ($NEW_LOAD + $THRESHOLD_WATTS))); then
-    STYLESHEET=$(if [ $NEW_POWER -lt $NEW_LOAD ]; then echo "--stylesheet=bad.css"; else echo "--stylesheet=good.css"; fi)
+   (($OLD_LOAD > ($NEW_LOAD + $THRESHOLD_WATTS))) ||
+   (($OLD_POWER != 0 && $NEW_POWER == 0)) ||
+   (($OLD_POWER == 0 && $NEW_POWER != 0)); then
+    STYLESHEET=$(if [ $NEW_POWER == 0 ]; then echo "--stylesheet=sleep.css"; elif [ $NEW_POWER -lt $NEW_LOAD ]; then echo "--stylesheet=bad.css"; else echo "--stylesheet=good.css"; fi)
 
 	sed "s/POWER/$(fmt $NEW_POWER)/;s/LOAD/$(fmt $NEW_LOAD)/" display-template.svg |
 		rsvg-convert --width=250 --height=122 $STYLESHEET -b white >display.png

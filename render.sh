@@ -26,7 +26,7 @@ read -d ';' -r OLD_QUERY <<EOQ
 	       printf("%i", P_PV) as power,
 		   printf("%i", ABS(P_LOAD)) AS load
 	FROM site
-	WHERE rowid = "$(cat rowid.txt)"
+	WHERE rowid = COALESCE(NULLIF("$(cat rowid.txt)", ""), 1)
 	LIMIT 1;
 EOQ
 
